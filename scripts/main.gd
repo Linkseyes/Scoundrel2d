@@ -27,5 +27,6 @@ func on_game_lost():
 	hud.show_game_loss()
 
 func on_game_won():
+	get_tree().call_group("Cards", "deactivate_card")
 	game_manager.end_game()
 	hud.show_game_won()

@@ -19,6 +19,7 @@ func start(number: int):
 
 func select_card():
 	print("7 - Select card (Slot)")
+	card.selected = true
 	emit_signal("x_card_selected", card, slot_number)
 
 func cancel_card():

@@ -4,7 +4,6 @@ extends Node2D
 @export var card_slot_scene: PackedScene
 var selected_card_pointer: int = -1
 var slots: Array[CardSlot]
-var pointer_changed = false
 
 signal x_card_selected(card: PlayingCard)
 signal x_card_canceled(card: PlayingCard)
@@ -17,26 +16,41 @@ func _ready() -> void:
 		get_child(i).add_child(new_slot)
 		new_slot.start(i)
 		new_slot.add_to_group("Slots")
-		new_slot.x_card_selected.connect(select_x_card)
+		new_slot.x_card_selected.connect(select_card)
 		new_slot.x_card_canceled.connect(cancel_x_card)
 		slots.append(new_slot)
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("a_key_left_card"):
 		print("#################")
-		move_card(-1)
+		move_selected_card(-1)
 	elif Input.is_action_just_pressed("d_key_left_card"):
 		print("#################")
-		move_card(1)
+		move_selected_card(1)
 
-func move_card(increment: int):
+# uses increments to move the selected card
+func move_selected_card(increment: int):
 	print("1 - Started moving")
-	var card = get_card_in_filled_slot(selected_card_pointer)
-	if card != null:
-		card.cancel_card()
-	selected_card_pointer = clamp(selected_card_pointer+increment, 0, n_of_cards_in_room() - 1)
-	pointer_changed = true
-	get_card_in_filled_slot(selected_card_pointer).select_card()
+	# cancels selection on the current card if possible
+	if !in_empty_slot():
+		slots[selected_card_pointer].card.cancel_card()
+	
+	# gets next card to select
+	selected_card_pointer += increment
+	while pointer_in_room() and in_empty_slot():
+		selected_card_pointer += increment
+	while !pointer_in_room() or in_empty_slot():
+		selected_card_pointer -= increment
+	
+	# selects the new card
+	slots[selected_card_pointer].select_card()
+	highlight_x_slot(selected_card_pointer)
+
+func pointer_in_room():
+	return selected_card_pointer < slots.size() and selected_card_pointer > -1
+
+func in_empty_slot():
+	return slots[selected_card_pointer].is_empty()
 
 func n_of_cards_in_room() -> int:
 	var count = 0
@@ -51,11 +65,8 @@ func add_card_to_room(new_card: PlayingCard):
 			slot.set_card(new_card)
 			break
 
-func select_x_card(card_data: PlayingCard, slot_number: int):
+func select_card(card_data: PlayingCard, slot_number: int):
 	print("8 - Select card (Current Room)")
-	if !pointer_changed:
-		selected_card_pointer = slot_number
-	pointer_changed = false
 	highlight_x_slot(slot_number)
 	emit_signal("x_card_selected", card_data)
 
@@ -66,6 +77,7 @@ func cancel_x_card(card_data: PlayingCard):
 
 # Pushes cards to the right in the room
 func organize_room():
+	selected_card_pointer = -1
 	if n_of_cards_in_room() <= 0:
 		return
 	var last_empty_slot = 0
@@ -83,7 +95,6 @@ func clear_room() -> Array[PlayingCard]:
 	return room_cards
 
 func remove_card(card: PlayingCard):
-	selected_card_pointer -= 1
 	for slot in slots:
 		if !slot.is_empty() and slot.card.equals(card):
 			slot.remove_card()
@@ -102,13 +113,3 @@ func turn_off_room_highlights():
 	for slot in slots:
 		if !slot.is_empty():
 			slot.card.highlight_off()
-
-func get_card_in_filled_slot(slot_number: int) -> PlayingCard:
-	var counter = 0
-	for slot in slots:
-		if counter == slot_number and !slot.is_empty():
-			return slot.card
-		elif slot.is_empty():
-			slot_number +=1
-		counter += 1
-	return null

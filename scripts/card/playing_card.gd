@@ -29,7 +29,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if !in_game:
 		return
-	
 	if Input.is_action_just_pressed("space_bar") and selected:
 		play_card()
 	elif Input.is_action_just_pressed("left_button") and selected and mouse_in_card:
