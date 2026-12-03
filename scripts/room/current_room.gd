@@ -22,15 +22,12 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("a_key_left_card"):
-		print("#################")
 		move_selected_card(-1)
 	elif Input.is_action_just_pressed("d_key_left_card"):
-		print("#################")
 		move_selected_card(1)
 
 # uses increments to move the selected card
 func move_selected_card(increment: int):
-	print("1 - Started moving")
 	# cancels selection on the current card if possible
 	if !in_empty_slot():
 		slots[selected_card_pointer].card.cancel_card()
@@ -42,9 +39,15 @@ func move_selected_card(increment: int):
 	while !pointer_in_room() or in_empty_slot():
 		selected_card_pointer -= increment
 	
-	# selects the new card
-	slots[selected_card_pointer].select_card()
+	# highlight the new card
 	highlight_x_slot(selected_card_pointer)
+	
+	# only selects the card if the card is still selected after 0.1 seconds
+	# this prevents player card health prediction from jittering when the user stiches between cards too quickly
+	var card_still_selected = selected_card_pointer
+	await get_tree().create_timer(0.1).timeout
+	if card_still_selected == selected_card_pointer:
+		slots[selected_card_pointer].select_card()
 
 func pointer_in_room():
 	return selected_card_pointer < slots.size() and selected_card_pointer > -1
@@ -66,12 +69,10 @@ func add_card_to_room(new_card: PlayingCard):
 			break
 
 func select_card(card_data: PlayingCard, slot_number: int):
-	print("8 - Select card (Current Room)")
 	highlight_x_slot(slot_number)
 	emit_signal("x_card_selected", card_data)
 
 func cancel_x_card(card_data: PlayingCard):
-	print("4 - Cancel card (Current Room)")
 	turn_off_room_highlights()
 	emit_signal("x_card_canceled", card_data)
 

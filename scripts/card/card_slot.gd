@@ -18,12 +18,10 @@ func start(number: int):
 	slot_number = number
 
 func select_card():
-	print("7 - Select card (Slot)")
 	card.selected = true
 	emit_signal("x_card_selected", card, slot_number)
 
 func cancel_card():
-	print("3 - Cancel card (Slot)")
 	emit_signal("x_card_canceled", card)
 
 func set_card(new_card: PlayingCard):

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://eobehku85fmr" path="res://resources/hero_atlas_texture.tres" id="2_s8145"]
 [ext_resource type="Texture2D" uid="uid://b01hsg282ewoi" path="res://resources/items_atlas_texture.tres" id="3_mdl7e"]
 [ext_resource type="Texture2D" uid="uid://d0ry5a57cnqnr" path="res://assets/art/gui/heart_counter-Sheet.png" id="4_mdl7e"]
+[ext_resource type="Script" uid="uid://dls40p464rs0i" path="res://scenes/player_health_bar.gd" id="4_qu4a1"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mdl7e"]
 atlas = ExtResource("4_mdl7e")
@@ -37,10 +38,9 @@ scale = Vector2(0.99999994, 0.99999994)
 texture = ExtResource("3_mdl7e")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1598354940]
-visible = false
+script = ExtResource("4_qu4a1")
 
 [node name="HeroBlinkBar" type="TextureProgressBar" parent="CanvasLayer" unique_id=1528132694]
-visible = false
 texture_filter = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -50,7 +50,7 @@ anchor_bottom = 1.0
 offset_left = -151.5
 offset_top = -51.0
 offset_right = 152.5
-offset_bottom = -19.0
+offset_bottom = -19.00003
 grow_horizontal = 2
 grow_vertical = 0
 scale = Vector2(2, 2)
@@ -75,7 +75,6 @@ grow_vertical = 0
 scale = Vector2(2, 2)
 pivot_offset = Vector2(145.5, 16)
 max_value = 20.0
-value = 20.0
 texture_under = SubResource("AtlasTexture_70d11")
 texture_progress = SubResource("AtlasTexture_cw2d6")
 texture_progress_offset = Vector2(28, 15)

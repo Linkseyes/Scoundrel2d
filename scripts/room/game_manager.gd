@@ -45,15 +45,14 @@ func generate_new_room():
 		new_card.start(cards[i])
 
 func select_x_card(card_data: PlayingCard):
-	print("9 - Select card (Game)")
 	player.predict_card_effect(card_data)
 
 func cancel_x_card(card_data: PlayingCard):
-	print("5 - Cancel card (Game)")
-	player.stop_card_prediction(card_data)
+	player.stop_card_prediction()
 
 func use_card(card: PlayingCard):
 	current_room.remove_card(card)
+	player.stop_card_prediction()
 	
 	if card.card.suit == Card.Suits.CLUBS or card.card.suit == Card.Suits.SPADES:
 		player.take_damage(card)

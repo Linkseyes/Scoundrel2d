@@ -2,8 +2,6 @@ class_name Player
 extends Node
 
 @onready var armor_position: Marker2D = $ArmorPosition
-@onready var hero_health_bar: TextureProgressBar = $CanvasLayer/HeroHealthBar
-@onready var hero_blink_bar: TextureProgressBar = $CanvasLayer/HeroBlinkBar
 @onready var armor_slot: Sprite2D = $"ArmorSlot"
 @onready var canvas_layer: CanvasLayer = $CanvasLayer
 
@@ -18,7 +16,7 @@ var current_health: int
 var last_defended: int
 # The number of monsters defeated
 var n_monsters_defended: int
-var blinking_health_tween: Tween
+
 # Signal that goes off when the Player dies (current_heath <= 0)
 signal player_death
 signal monster_defeated(monster_number: int)
@@ -28,8 +26,7 @@ signal card_finished_action
 func ready_player():
 	# Reset player health
 	current_health = max_health
-	canvas_layer.visible = true
-	set_health_ui(current_health)
+	canvas_layer.set_health_ui(current_health)
 	# Reset armor
 	discard_current_armor()
 	current_armor = null
@@ -56,7 +53,7 @@ func take_damage(monster_card: PlayingCard):
 		emit_signal("player_death")
 	else:
 		emit_signal("monster_defeated", full_card_damage)
-	set_health_ui(current_health)
+	canvas_layer.set_health_ui(current_health)
 
 func calculate_damage(card: PlayingCard) -> int:
 	# Determines if current armor will be used (effective_armor)
@@ -119,19 +116,12 @@ func heal(card: PlayingCard):
 	if current_health > max_health:
 		current_health = max_health
 	# Sets new new heath value and dicards the card
-	set_health_ui(current_health)
+	canvas_layer.set_health_ui(current_health)
 	var dispose_card: Array[PlayingCard] = [card]
 	emit_signal("dispose_of_cards", dispose_card)
 	emit_signal("card_finished_action")
 
-func set_health_ui(new_health: int):
-	hero_blink_bar.value = new_health
-	var tween = get_tree().create_tween()
-	tween.tween_property(hero_health_bar, "value", new_health, 1).set_trans(Tween.TRANS_SINE).set_delay(0)
-	await tween.finished
-
 func predict_card_effect(card_data: PlayingCard):
-	print("9.1 - Predicting")
 	var health_variance = 0
 	if card_data.card.suit == Card.Suits.CLUBS or card_data.card.suit == Card.Suits.SPADES:
 		health_variance -= calculate_damage(card_data)
@@ -139,36 +129,7 @@ func predict_card_effect(card_data: PlayingCard):
 		health_variance += card_data.card.number
 	else:
 		return
-	start_health_blink_preview(health_variance)
+	canvas_layer.start_health_blink_preview(health_variance, current_health)
 
-func start_health_blink_preview(health_variance: int):
-	if blinking_health_tween:
-		blinking_health_tween.kill()
-
-	hero_blink_bar.visible = true
-	hero_blink_bar.value = current_health + health_variance
-	print("9.2 - Making tween")
-	blinking_health_tween = get_tree().create_tween()
-	blinking_health_tween.set_loops()
-	blinking_health_tween.tween_property(hero_health_bar, "tint_progress", Color(1,1,1,0), 0.5).set_delay(0)
-	blinking_health_tween.tween_property(hero_health_bar, "tint_progress", Color(1,1,1,1), 0.5).set_delay(0)
-	print("blinking")
-
-func stop_card_prediction(card_data: PlayingCard):
-	print("5.1 - Stopping blinking")
-	stop_health_blink_preview()
-
-func stop_health_blink_preview():
-	if !blinking_health_tween:
-		return
-	blinking_health_tween.kill()
-	blinking_health_tween = null
-	print("5.2 - Stop blink tween")
-	hero_health_bar.tint_progress = Color(1,1,1,1)
-	#var tween = get_tree().create_tween()
-	#tween.tween_property(hero_health_bar, "tint_progress", Color(1,1,1,1), 0.2)
-	#await tween.finished
-	
-	hero_blink_bar.value = 0
-	hero_blink_bar.visible = false
-	print("stop blink")
+func stop_card_prediction():
+	canvas_layer.stop_health_blink_preview(current_health)

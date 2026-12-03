@@ -74,7 +74,6 @@ func get_numerical_value():
 func _on_mouse_entered() -> void:
 	mouse_in_card = true
 	if in_game:
-		print("#################")
 		select_card()
 
 # Method called when the mouse exits the Collider2D of the card
@@ -85,12 +84,10 @@ func _on_mouse_exited() -> void:
 		cancel_card()
 
 func select_card():
-	print("6 - Select card (Card)")
 	selected = true
 	emit_signal("card_selected")
 
 func cancel_card():
-	print("2 - Cancel card (Card)")
 	selected = false
 	emit_signal("card_canceled")
 
