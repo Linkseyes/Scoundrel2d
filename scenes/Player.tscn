@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://eobehku85fmr" path="res://resources/hero_atlas_texture.tres" id="2_s8145"]
 [ext_resource type="Texture2D" uid="uid://b01hsg282ewoi" path="res://resources/items_atlas_texture.tres" id="3_mdl7e"]
 [ext_resource type="Texture2D" uid="uid://d0ry5a57cnqnr" path="res://assets/art/gui/heart_counter-Sheet.png" id="4_mdl7e"]
-[ext_resource type="Script" uid="uid://dls40p464rs0i" path="res://scenes/player_health_bar.gd" id="4_qu4a1"]
+[ext_resource type="Script" uid="uid://dls40p464rs0i" path="res://scripts/player_health_bar.gd" id="4_qu4a1"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mdl7e"]
 atlas = ExtResource("4_mdl7e")
